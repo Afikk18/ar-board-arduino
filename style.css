@@ -5,12 +5,25 @@
   font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
-body, html {
+html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #0b1324;
+  background: transparent !important;
   color: #ffffff;
+}
+
+a-scene {
+  position: fixed !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1;
+  background: transparent !important;
+}
+
+.a-enter-vr, .a-enter-ar {
+  display: none !important;
 }
 
 .hidden {
