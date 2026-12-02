@@ -15,7 +15,7 @@
     <div class="card-home">
       <div class="chip-icon">ARDUINO UNO</div>
       <h1>AR BOARD ARDUINO UNO</h1>
-      <p>Jelajahi fungsi pin dan komponen mikrokontroler Arduino Uno dalam Augmented Reality</p>
+      <p>Pindai board Arduino Uno secara otomatis untuk menjelajahi fungsi setiap pin dalam Augmented Reality</p>
       <button id="btn-start" class="btn primary">Mulai</button>
       <button id="btn-guide" class="btn secondary">Panduan</button>
     </div>
@@ -27,9 +27,9 @@
       <h2>Panduan Penggunaan</h2>
       <ol>
         <li>Ketuk tombol <b>Mulai</b> dan izinkan akses kamera browser.</li>
-        <li>Arahkan kamera ke board fisik <b>Arduino Uno</b> pada jarak <b>15–50 cm</b>.</li>
-        <li>Pastikan pencahayaan merata dan seluruh board masuk dalam bingkai.</li>
-        <li>Ketuk titik-titik berwarna di atas pin untuk melihat fungsi pin.</li>
+        <li>Arahkan kamera ke board <b>Arduino Uno</b> pada jarak <b>15–50 cm</b>.</li>
+        <li>Saat board terdeteksi, kamera akan <b>otomatis memotret</b> dan mengunci gambar.</li>
+        <li>Ketuk titik-titik berwarna pada gambar untuk melihat fungsi tiap pin.</li>
       </ol>
       <button id="btn-close-guide" class="btn primary">Mengerti</button>
     </div>
@@ -44,28 +44,41 @@
     </div>
   </section>
 
-  <!-- 3 & 4. OVERLAY SCANNER & TAMPILAN AR -->
+  <!-- LAYER HASIL JEPRETAN OTOMATIS + PIN INTERAKTIF -->
+  <div id="frozen-container" class="hidden">
+    <canvas id="frozen-canvas"></canvas>
+    <div id="frozen-pins-layer"></div>
+  </div>
+
+  <!-- EFEK KILAT KAMERA SAAT AUTO-CAPTURE -->
+  <div id="flash-effect" class="hidden"></div>
+
+  <!-- 3 & 4. OVERLAY SCANNER & STATUS -->
   <div id="ar-overlay" class="hidden">
     <div class="top-bar">
       <span>AR Board Arduino Uno</span>
-      <button id="btn-back-home" class="btn-small">Beranda</button>
+      <div class="top-actions">
+        <button id="btn-rescan" class="btn-small accent hidden">Scan Ulang</button>
+        <button id="btn-back-home" class="btn-small">Beranda</button>
+      </div>
     </div>
 
+    <!-- Bingkai Pemandu Saat Scanning -->
     <div id="scan-guide">
       <div class="reticle"></div>
       <div class="scan-tips">
-        <p class="scan-title">Arahkan kamera ke board Arduino Uno</p>
+        <p id="scan-status-text" class="scan-title">Arahkan kamera ke board Arduino Uno</p>
         <ul>
-          <li>Pastikan Arduino Uno terlihat jelas</li>
-          <li>Cukup cahaya</li>
-          <li>Jaga jarak 15–50 cm</li>
-          <li>Hindari pantulan cahaya</li>
+          <li>Pastikan seluruh board masuk bingkai</li>
+          <li>Cukup cahaya & hindari pantulan</li>
+          <li>Otomatis terpotret saat terdeteksi</li>
         </ul>
       </div>
     </div>
 
+    <!-- Petunjuk Setelah Gambar Terkunci -->
     <div id="detected-hint" class="hidden">
-      Ketuk pin untuk melihat informasi
+      Gambar terkunci • Ketuk titik pin untuk info
     </div>
   </div>
 
@@ -97,17 +110,16 @@
   <!-- SCENE A-FRAME + MINDAR -->
   <a-scene
     id="ar-scene"
-    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: no; uiLoading: no; filterMinCF: 0.0001; filterBeta: 0.001;"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: no; uiLoading: no;"
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
 
-    <a-camera position="0 0 0" look-controls="enabled: false" cursor="rayOrigin: mouse; fuse: false;" raycaster="objects: .clickable; far: 100;"></a-camera>
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <a-entity id="arduino-target" mindar-image-target="targetIndex: 0">
-      <a-entity id="pins-container"></a-entity>
-    </a-entity>
+    <!-- Anchor Target Arduino Uno untuk Menghitung Posisi Proyeksi 2D -->
+    <a-entity id="arduino-target" mindar-image-target="targetIndex: 0"></a-entity>
   </a-scene>
 
   <script src="app.js"></script>
