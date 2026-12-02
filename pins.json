@@ -1,0 +1,90 @@
+[
+  {
+    "id": "d13",
+    "nama": "Pin D13 / SPI SCK & LED",
+    "kategori": "DIGITAL",
+    "warna": "#22c55e",
+    "fungsi": "Digital I/O & SPI Clock",
+    "akses": "Pin Digital 13",
+    "deskripsi": "Terhubung langsung ke LED internal (L) pada board Arduino Uno dan berfungsi sebagai jalur SCK pada komunikasi SPI.",
+    "x": -0.04,
+    "y": 0.30
+  },
+  {
+    "id": "d9_pwm",
+    "nama": "Pin D9 (~PWM)",
+    "kategori": "PWM",
+    "warna": "#38bdf8",
+    "fungsi": "Digital I/O & Output PWM",
+    "akses": "Pin Digital 9 (~)",
+    "deskripsi": "Mendukung sinyal Pulse Width Modulation (analogWrite) untuk mengatur kecerahan LED atau sudut motor servo.",
+    "x": 0.08,
+    "y": 0.30
+  },
+  {
+    "id": "d2_int",
+    "nama": "Pin D2 / External Interrupt",
+    "kategori": "DIGITAL",
+    "warna": "#22c55e",
+    "fungsi": "Digital I/O & Interrupt 0",
+    "akses": "Pin Digital 2",
+    "deskripsi": "Pin digital umum yang mendukung interupsi eksternal (attachInterrupt) untuk merespons sinyal sensor dengan cepat.",
+    "x": 0.28,
+    "y": 0.30
+  },
+  {
+    "id": "d0_d1",
+    "nama": "Pin D0 (RX) & D1 (TX)",
+    "kategori": "SERIAL",
+    "warna": "#a855f7",
+    "fungsi": "Komunikasi Serial UART",
+    "akses": "Pin Digital 0 & 1",
+    "deskripsi": "Digunakan untuk mengirim (TX) dan menerima (RX) data serial TTL dengan komputer atau modul Bluetooth/Wi-Fi.",
+    "x": 0.36,
+    "y": 0.30
+  },
+  {
+    "id": "5v",
+    "nama": "Pin 5V / Daya 5 Volt",
+    "kategori": "POWER",
+    "warna": "#ef4444",
+    "fungsi": "Output Tegangan Terregulasi 5V",
+    "akses": "Pin Power 5V",
+    "deskripsi": "Menyuplai tegangan stabil 5V untuk sensor (seperti ultrasonik HC-SR04), LCD I2C, dan modul relay.",
+    "x": -0.02,
+    "y": -0.30
+  },
+  {
+    "id": "gnd",
+    "nama": "Pin GND / Ground",
+    "kategori": "GND",
+    "warna": "#64748b",
+    "fungsi": "Referensi Ground (0V)",
+    "akses": "Pin Power GND",
+    "deskripsi": "Jalur referensi negatif (0V) untuk melengkapi rangkaian listrik seluruh sensor dan aktuator.",
+    "x": 0.05,
+    "y": -0.30
+  },
+  {
+    "id": "a0",
+    "nama": "Pin A0 / Analog Input",
+    "kategori": "ANALOG",
+    "warna": "#f59e0b",
+    "fungsi": "Input Analog (ADC 10-bit)",
+    "akses": "Pin Analog A0",
+    "deskripsi": "Membaca sinyal tegangan analog (0–5V) dan mengubahnya menjadi nilai digital 0–1023, misalnya dari potensiometer atau sensor suhu.",
+    "x": 0.18,
+    "y": -0.30
+  },
+  {
+    "id": "a4_a5",
+    "nama": "Pin A4 (SDA) & A5 (SCL)",
+    "kategori": "I2C",
+    "warna": "#ec4899",
+    "fungsi": "Komunikasi Serial I2C",
+    "akses": "Pin Analog A4 & A5",
+    "deskripsi": "Jalur komunikasi I2C standar pada Arduino Uno: A4 sebagai jalur data (SDA) dan A5 sebagai jalur clock (SCL).",
+    "x": 0.34,
+    "y": -0.30
+  }
+]

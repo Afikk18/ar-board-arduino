@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>AR Board Arduino Uno</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 1. HALAMAN BERANDA -->
+  <section id="home-screen" class="screen active">
+    <div class="card-home">
+      <div class="chip-icon">ARDUINO UNO</div>
+      <h1>AR BOARD ARDUINO UNO</h1>
+      <p>Jelajahi fungsi pin dan komponen mikrokontroler Arduino Uno dalam Augmented Reality</p>
+      <button id="btn-start" class="btn primary">Mulai</button>
+      <button id="btn-guide" class="btn secondary">Panduan</button>
+    </div>
+  </section>
+
+  <!-- MODAL PANDUAN -->
+  <section id="guide-modal" class="modal hidden">
+    <div class="modal-box">
+      <h2>Panduan Penggunaan</h2>
+      <ol>
+        <li>Ketuk tombol <b>Mulai</b> dan izinkan akses kamera browser.</li>
+        <li>Arahkan kamera ke board fisik <b>Arduino Uno</b> pada jarak <b>15–50 cm</b>.</li>
+        <li>Pastikan pencahayaan merata dan seluruh board masuk dalam bingkai.</li>
+        <li>Ketuk titik-titik berwarna di atas pin untuk melihat fungsi pin.</li>
+      </ol>
+      <button id="btn-close-guide" class="btn primary">Mengerti</button>
+    </div>
+  </section>
+
+  <!-- 2. PESAN JIKA IZIN KAMERA DITOLAK -->
+  <section id="permission-screen" class="screen hidden">
+    <div class="card-home">
+      <h2>Akses Kamera Ditolak</h2>
+      <p>Aplikasi membutuhkan akses kamera untuk memindai board Arduino Uno. Buka pengaturan izin situs pada browser Anda, ubah kamera ke <b>Izinkan</b>, lalu tekan Coba Lagi.</p>
+      <button id="btn-retry-cam" class="btn primary">Coba Lagi</button>
+    </div>
+  </section>
+
+  <!-- 3 & 4. OVERLAY SCANNER & TAMPILAN AR -->
+  <div id="ar-overlay" class="hidden">
+    <div class="top-bar">
+      <span>AR Board Arduino Uno</span>
+      <button id="btn-back-home" class="btn-small">Beranda</button>
+    </div>
+
+    <div id="scan-guide">
+      <div class="reticle"></div>
+      <div class="scan-tips">
+        <p class="scan-title">Arahkan kamera ke board Arduino Uno</p>
+        <ul>
+          <li>Pastikan Arduino Uno terlihat jelas</li>
+          <li>Cukup cahaya</li>
+          <li>Jaga jarak 15–50 cm</li>
+          <li>Hindari pantulan cahaya</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="detected-hint" class="hidden">
+      Ketuk pin untuk melihat informasi
+    </div>
+  </div>
+
+  <!-- 5. POP-UP INFORMASI PIN -->
+  <section id="pin-modal" class="modal hidden">
+    <div class="modal-box pin-detail">
+      <div class="pin-header">
+        <span id="pin-badge" class="badge">DIGITAL</span>
+        <h3 id="pin-title">Pin D13 / Built-in LED</h3>
+      </div>
+      <table class="pin-table">
+        <tr>
+          <td><b>Fungsi</b></td>
+          <td id="pin-function">-</td>
+        </tr>
+        <tr>
+          <td><b>Akses</b></td>
+          <td id="pin-access">-</td>
+        </tr>
+        <tr>
+          <td><b>Deskripsi</b></td>
+          <td id="pin-desc">-</td>
+        </tr>
+      </table>
+      <button id="btn-close-pin" class="btn primary">Tutup</button>
+    </div>
+  </section>
+
+  <!-- SCENE A-FRAME + MINDAR -->
+  <a-scene
+    id="ar-scene"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: no; uiLoading: no; filterMinCF: 0.0001; filterBeta: 0.001;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-camera position="0 0 0" look-controls="enabled: false" cursor="rayOrigin: mouse;" raycaster="objects: .clickable"></a-camera>
+
+    <a-entity id="arduino-target" mindar-image-target="targetIndex: 0">
+      <a-entity id="pins-container"></a-entity>
+    </a-entity>
+  </a-scene>
+
+  <script src="app.js"></script>
+</body>
+</html>
