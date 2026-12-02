@@ -12,10 +12,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const detectedHint = document.getElementById("detected-hint");
   const pinModal = document.getElementById("pin-modal");
 
-  // Elemen Auto-Freeze
+  // Elemen Auto-Freeze & Board AR
   const frozenContainer = document.getElementById("frozen-container");
   const frozenCanvas = document.getElementById("frozen-canvas");
-  const frozenPinsLayer = document.getElementById("frozen-pins-layer");
+  const arBoardPins = document.getElementById("ar-board-pins");
   const flashEffect = document.getElementById("flash-effect");
 
   // Tombol
@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let pinsData = [];
   let isFrozen = false;
   let snapTimeout = null;
+  let activeDotEl = null;
 
   // 1. Muat database 32 pin dari pins.json
   try {
@@ -64,15 +65,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  // 3. Saat target terdeteksi, tunggu 250ms agar posisi stabil lalu otomatis jepret
+  // 3. Saat target terdeteksi, kunci frame dan tampilkan AR Board presisi
   targetEl.addEventListener("targetFound", () => {
     if (isFrozen) return;
-    scanStatusText.textContent = "Board terdeteksi! Mengunci gambar...";
+    scanStatusText.textContent = "Board terdeteksi! Menampilkan AR Pinout...";
 
     clearTimeout(snapTimeout);
     snapTimeout = setTimeout(() => {
       if (!isFrozen) {
-        captureAndFreezeFrame();
+        captureAndShowARBoard();
       }
     }, 250);
   });
@@ -83,15 +84,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     scanStatusText.textContent = "Arahkan kamera ke board Arduino Uno";
   });
 
-  // 4. Tangkap frame kamera & proyeksikan 32 titik pin menjadi tombol HTML diam
-  function captureAndFreezeFrame() {
+  // 4. Tangkap frame kamera & render 32 titik pin tepat pada lubang header board AR
+  function captureAndShowARBoard() {
     const video = document.querySelector("video");
-    const camera = sceneEl.camera;
-    if (!video || !camera) return;
+    if (!video) return;
 
     isFrozen = true;
 
-    // Efek kilat kamera & getar singkat
     if (navigator.vibrate) navigator.vibrate(50);
     flashEffect.classList.remove("hidden");
     flashEffect.style.opacity = "0.85";
@@ -100,7 +99,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       setTimeout(() => flashEffect.classList.add("hidden"), 350);
     }, 50);
 
-    // Gambar frame video ke canvas sesuai ukuran & crop layar aktual
+    // Kunci hasil foto kamera sebagai latar belakang
     const width = window.innerWidth;
     const height = window.innerHeight;
     frozenCanvas.width = width;
@@ -110,30 +109,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     const vRect = video.getBoundingClientRect();
     ctx.drawImage(video, vRect.left, vRect.top, vRect.width, vRect.height);
 
-    // Hitung koordinat layar 2D untuk setiap pin dari posisi 3D target saat ini
-    targetEl.object3D.updateMatrixWorld(true);
-    frozenPinsLayer.innerHTML = "";
-
+    // Pasang 32 titik pin presisi di atas lubang header board AR
+    arBoardPins.innerHTML = "";
     pinsData.forEach((pin) => {
-      const worldPos = new THREE.Vector3(pin.x, pin.y, 0);
-      targetEl.object3D.localToWorld(worldPos);
-      worldPos.project(camera);
-
-      const screenX = (worldPos.x * 0.5 + 0.5) * width;
-      const screenY = (-worldPos.y * 0.5 + 0.5) * height;
-
       const btnDot = document.createElement("button");
       btnDot.className = "pin-dot";
-      btnDot.style.left = `${screenX}px`;
-      btnDot.style.top = `${screenY}px`;
+      btnDot.style.left = `${pin.left}%`;
+      btnDot.style.top = `${pin.top}%`;
       btnDot.style.backgroundColor = pin.warna;
       btnDot.setAttribute("aria-label", pin.nama);
 
-      btnDot.addEventListener("click", () => showPinInfo(pin));
-      frozenPinsLayer.appendChild(btnDot);
+      btnDot.addEventListener("click", () => {
+        if (activeDotEl) activeDotEl.classList.remove("selected");
+        btnDot.classList.add("selected");
+        activeDotEl = btnDot;
+        showPinInfo(pin);
+      });
+
+      arBoardPins.appendChild(btnDot);
     });
 
-    // Tampilkan hasil jepretan & hentikan pelacakan kamera latar belakang
     frozenContainer.classList.remove("hidden");
     scanGuide.classList.add("hidden");
     detectedHint.classList.remove("hidden");
@@ -143,12 +138,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     arSystem.stop();
   }
 
-  // 5. Reset ke mode kamera live saat Scan Ulang atau Beranda ditekan
+  // 5. Reset ke mode kamera live
   function resetFrozenState() {
     isFrozen = false;
+    activeDotEl = null;
     clearTimeout(snapTimeout);
     frozenContainer.classList.add("hidden");
-    frozenPinsLayer.innerHTML = "";
+    arBoardPins.innerHTML = "";
     detectedHint.classList.add("hidden");
     btnRescan.classList.add("hidden");
     pinModal.classList.add("hidden");
@@ -172,7 +168,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   btnGuide.addEventListener("click", () => guideModal.classList.remove("hidden"));
   btnCloseGuide.addEventListener("click", () => guideModal.classList.add("hidden"));
-  btnClosePin.addEventListener("click", () => pinModal.classList.add("hidden"));
+  btnClosePin.addEventListener("click", () => {
+    pinModal.classList.add("hidden");
+    if (activeDotEl) {
+      activeDotEl.classList.remove("selected");
+      activeDotEl = null;
+    }
+  });
 
   btnBackHome.addEventListener("click", () => {
     if (!isFrozen) {
