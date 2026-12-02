@@ -20,28 +20,36 @@ document.addEventListener("DOMContentLoaded", async () => {
   const btnBackHome = document.getElementById("btn-back-home");
   const btnClosePin = document.getElementById("btn-close-pin");
 
-  // 1. Muat data pin dari pins.json dan buat titik visual 3D
+  // 1. Muat data 32 pin dari pins.json
   try {
     const response = await fetch("./pins.json");
     const pinsData = await response.json();
 
     pinsData.forEach((pin) => {
+      // Titik visual kecil agar berjajar rapi di atas tiap lubang pin
       const marker = document.createElement("a-sphere");
-      marker.setAttribute("position", `${pin.x} ${pin.y} 0.02`);
-      marker.setAttribute("radius", "0.028");
+      marker.setAttribute("position", `${pin.x} ${pin.y} 0.015`);
+      marker.setAttribute("radius", "0.013");
       marker.setAttribute("color", pin.warna);
-      marker.setAttribute("class", "clickable");
       marker.setAttribute(
         "animation",
-        "property: scale; to: 1.25 1.25 1.25; dir: alternate; dur: 800; loop: true"
+        "property: scale; to: 1.18 1.18 1.18; dir: alternate; dur: 800; loop: true"
       );
 
-      // Event saat titik pin diketuk pengguna
-      marker.addEventListener("click", () => {
+      // Area sentuh transparan agar mudah diketuk dengan jari
+      const hitBox = document.createElement("a-sphere");
+      hitBox.setAttribute("position", `${pin.x} ${pin.y} 0.022`);
+      hitBox.setAttribute("radius", "0.022");
+      hitBox.setAttribute("material", "opacity: 0; transparent: true; depthWrite: false;");
+      hitBox.setAttribute("class", "clickable");
+
+      hitBox.addEventListener("click", (e) => {
+        e.stopPropagation();
         showPinInfo(pin);
       });
 
       pinsContainer.appendChild(marker);
+      pinsContainer.appendChild(hitBox);
     });
   } catch (err) {
     console.error("Gagal memuat pins.json:", err);
@@ -50,7 +58,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 2. Fungsi memulai kamera dan MindAR
   async function startARSession() {
     try {
-      // Cek izin kamera terlebih dahulu sebelum menjalankan MindAR
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" }
       });
@@ -63,14 +70,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       const arSystem = sceneEl.systems["mindar-image-system"];
       arSystem.start();
     } catch (error) {
-      // Jika pengguna menolak izin kamera
       homeScreen.classList.add("hidden");
       arOverlay.classList.add("hidden");
       permissionScreen.classList.remove("hidden");
     }
   }
 
-  // 3. Event Deteksi Target ESP32
+  // 3. Event Deteksi Target Arduino Uno
   targetEl.addEventListener("targetFound", () => {
     scanGuide.classList.add("hidden");
     detectedHint.classList.remove("hidden");
