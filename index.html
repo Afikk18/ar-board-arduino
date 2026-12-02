@@ -15,7 +15,7 @@
     <div class="card-home">
       <div class="chip-icon">ARDUINO UNO</div>
       <h1>AR BOARD ARDUINO UNO</h1>
-      <p>Pindai board Arduino Uno secara otomatis untuk menjelajahi fungsi setiap pin dalam Augmented Reality</p>
+      <p>Pindai board Arduino Uno secara otomatis untuk menampilkan model pin interaktif dalam Augmented Reality</p>
       <button id="btn-start" class="btn primary">Mulai</button>
       <button id="btn-guide" class="btn secondary">Panduan</button>
     </div>
@@ -27,9 +27,9 @@
       <h2>Panduan Penggunaan</h2>
       <ol>
         <li>Ketuk tombol <b>Mulai</b> dan izinkan akses kamera browser.</li>
-        <li>Arahkan kamera ke board <b>Arduino Uno</b> pada jarak <b>15–50 cm</b>.</li>
-        <li>Saat board terdeteksi, kamera akan <b>otomatis memotret</b> dan mengunci gambar.</li>
-        <li>Ketuk titik-titik berwarna pada gambar untuk melihat fungsi tiap pin.</li>
+        <li>Arahkan kamera ke board fisik <b>Arduino Uno</b> pada jarak <b>15–50 cm</b>.</li>
+        <li>Begitu terdeteksi, tampilan <b>AR Board Arduino Uno</b> otomatis muncul di atas hasil pindaian.</li>
+        <li>Ketuk titik-titik berwarna tepat pada tiap pin untuk melihat fungsinya.</li>
       </ol>
       <button id="btn-close-guide" class="btn primary">Mengerti</button>
     </div>
@@ -44,10 +44,79 @@
     </div>
   </section>
 
-  <!-- LAYER HASIL JEPRETAN OTOMATIS + PIN INTERAKTIF -->
+  <!-- LAYER HASIL SCAN + OVERLAY BOARD ARDUINO UNO PRESISI -->
   <div id="frozen-container" class="hidden">
     <canvas id="frozen-canvas"></canvas>
-    <div id="frozen-pins-layer"></div>
+    <div class="frozen-backdrop"></div>
+
+    <div class="ar-stage">
+      <div id="ar-board-wrapper">
+        <!-- Ilustrasi Vektor Arduino Uno R3 Presisi -->
+        <svg id="arduino-svg" viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg">
+          <!-- PCB Biru Arduino Uno -->
+          <path d="M70 30 H735 L760 55 V175 L775 190 V455 L760 470 V510 L740 530 H70 Z" fill="#006699" stroke="#004466" stroke-width="4"/>
+
+          <!-- Lubang Baut Mounting -->
+          <circle cx="155" cy="56" r="13" fill="#0b1324" stroke="#cbd5e1" stroke-width="3"/>
+          <circle cx="145" cy="504" r="13" fill="#0b1324" stroke="#cbd5e1" stroke-width="3"/>
+          <circle cx="732" cy="145" r="13" fill="#0b1324" stroke="#cbd5e1" stroke-width="3"/>
+          <circle cx="732" cy="495" r="13" fill="#0b1324" stroke="#cbd5e1" stroke-width="3"/>
+
+          <!-- Port USB Type-B Perak -->
+          <rect x="15" y="75" width="135" height="115" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+          <rect x="25" y="88" width="115" height="89" rx="3" fill="#e2e8f0"/>
+
+          <!-- Port DC Power Jack Hitam -->
+          <rect x="20" y="375" width="125" height="95" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+          <rect x="20" y="392" width="22" height="61" fill="#0f172a"/>
+
+          <!-- Tombol Reset -->
+          <rect x="86" y="40" width="34" height="34" rx="5" fill="#94a3b8"/>
+          <circle cx="103" cy="57" r="9" fill="#ef4444"/>
+
+          <!-- Kapasitor & Kristal -->
+          <circle cx="212" cy="405" r="23" fill="#cbd5e1" stroke="#475569" stroke-width="3"/>
+          <path d="M196 389 A23 23 0 0 1 228 389 Z" fill="#1e293b"/>
+          <circle cx="268" cy="405" r="23" fill="#cbd5e1" stroke="#475569" stroke-width="3"/>
+          <path d="M252 389 A23 23 0 0 1 284 389 Z" fill="#1e293b"/>
+          <rect x="180" y="255" width="48" height="20" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+
+          <!-- Chip Mikrokontroler ATmega328P -->
+          <rect x="355" y="325" width="325" height="82" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+          <circle cx="368" cy="366" r="8" fill="#0f172a"/>
+          <text x="518" y="372" fill="#94a3b8" font-size="18" font-family="monospace" text-anchor="middle" letter-spacing="2">ATMEGA328P-PU</text>
+
+          <!-- Logo & Teks ARDUINO UNO -->
+          <g transform="translate(380, 155)">
+            <circle cx="28" cy="24" r="22" fill="none" stroke="#ffffff" stroke-width="6"/>
+            <circle cx="72" cy="24" r="22" fill="none" stroke="#ffffff" stroke-width="6"/>
+            <text x="28" y="30" fill="#ffffff" font-size="22" font-weight="bold" text-anchor="middle">-</text>
+            <text x="72" y="30" fill="#ffffff" font-size="22" font-weight="bold" text-anchor="middle">+</text>
+            <text x="50" y="68" fill="#ffffff" font-size="20" font-weight="bold" text-anchor="middle" letter-spacing="2">ARDUINO</text>
+          </g>
+          <rect x="515" y="160" width="95" height="42" rx="21" fill="none" stroke="#ffffff" stroke-width="3"/>
+          <text x="562" y="188" fill="#ffffff" font-size="22" font-weight="bold" text-anchor="middle">UNO</text>
+
+          <!-- Header ICSP Kanan -->
+          <rect x="708" y="245" width="36" height="54" rx="3" fill="#1e293b"/>
+          <text x="726" y="236" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">ICSP</text>
+
+          <!-- Female Header Atas (10 Pin + 8 Pin) -->
+          <rect x="208" y="38" width="280" height="36" rx="4" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+          <rect x="504" y="38" width="224" height="36" rx="4" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+          <text x="470" y="96" fill="#e2e8f0" font-size="13" font-weight="bold" text-anchor="middle">DIGITAL (PWM ~)</text>
+
+          <!-- Female Header Bawah (8 Pin + 6 Pin) -->
+          <rect x="276" y="486" width="224" height="36" rx="4" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+          <rect x="522" y="486" width="168" height="36" rx="4" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+          <text x="388" y="472" fill="#e2e8f0" font-size="13" font-weight="bold" text-anchor="middle">POWER</text>
+          <text x="606" y="472" fill="#e2e8f0" font-size="13" font-weight="bold" text-anchor="middle">ANALOG IN</text>
+        </svg>
+
+        <!-- Layer 32 Titik Pin Interaktif -->
+        <div id="ar-board-pins"></div>
+      </div>
+    </div>
   </div>
 
   <!-- EFEK KILAT KAMERA SAAT AUTO-CAPTURE -->
@@ -76,9 +145,9 @@
       </div>
     </div>
 
-    <!-- Petunjuk Setelah Gambar Terkunci -->
+    <!-- Petunjuk Setelah Board AR Muncul -->
     <div id="detected-hint" class="hidden">
-      Gambar terkunci • Ketuk titik pin untuk info
+      Ketuk titik berwarna pada pin untuk info
     </div>
   </div>
 
@@ -117,8 +186,6 @@
     device-orientation-permission-ui="enabled: false">
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
-    <!-- Anchor Target Arduino Uno untuk Menghitung Posisi Proyeksi 2D -->
     <a-entity id="arduino-target" mindar-image-target="targetIndex: 0"></a-entity>
   </a-scene>
 
